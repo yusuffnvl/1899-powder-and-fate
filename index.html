@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1899: Powder &amp; Fate — Vahşi Batı Piksel RPG</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ANA OYUN CANVAS -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- BAŞLANGIÇ EKRANI -->
+  <div id="titleScreen" class="overlay-screen active">
+    <div class="title-backdrop"></div>
+    <div class="title-panel western-frame">
+      <div class="title-eyebrow">MONTANA – IDAHO SINIRI • KASIM 1899</div>
+      <h1 class="game-logo">1899: POWDER &amp; FATE</h1>
+      <p class="game-subtitle">Barutun, İhanetin ve Son Telgrafın Hikâyesi</p>
+      <div class="title-divider"></div>
+      <div class="title-buttons">
+        <button id="btnNewGame" class="btn-western primary">YENİ YOLCULUK</button>
+        <button id="btnContinue" class="btn-western" style="display:none;">DEVAM ET</button>
+        <button id="btnTitleLoad" class="btn-western">KAYIT YÜKLE</button>
+        <button id="btnTitleControls" class="btn-western secondary">KONTROLLER</button>
+      </div>
+      <div class="title-footer">
+        <span>Saf HTML5 Canvas + Vanilla JS</span>
+        <span>•</span>
+        <span>3 Perde • 9 Ana Görev • 4 Final</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 SEKMELİ KARAKTER OLUŞTURMA EKRANI -->
+  <div id="creatorScreen" class="overlay-screen">
+    <div class="creator-container western-frame">
+      <div class="creator-header">
+        <div>
+          <h2>KARAKTER OLUŞTURMA</h2>
+          <span class="muted">Bitterroot Koridoru'na adım atmadan önce görünüşünü ve geçmişini belirle</span>
+        </div>
+        <div class="creator-header-actions">
+          <button id="btnRandomize" class="btn-western small">🎲 Rastgele Oluştur</button>
+          <button id="btnCreatorBack" class="btn-western small secondary">Geri</button>
+        </div>
+      </div>
+
+      <div class="creator-body">
+        <!-- SOL: CANLI PIXEL ART ÖNİZLEME -->
+        <div class="creator-preview-col">
+          <div class="preview-card">
+            <div class="preview-label">TAM BOY PORTRE (40×58)</div>
+            <canvas id="creatorPortraitCanvas" width="200" height="290"></canvas>
+            <div class="pose-toggle">
+              <button id="btnPosePistol" class="btn-chip active">Tabanca Hazır</button>
+              <button id="btnPoseRifle" class="btn-chip">Tüfek Omuzda</button>
+            </div>
+          </div>
+          <div class="preview-card mini-walk">
+            <div class="preview-label">OYUN İÇİ YÜRÜYÜŞ (3/4)</div>
+            <canvas id="creatorWalkCanvas" width="160" height="96"></canvas>
+            <div class="preview-class-summary" id="creatorClassSummary"></div>
+          </div>
+        </div>
+
+        <!-- SAĞ: 4 SEKMELİ AYARLAR -->
+        <div class="creator-tabs-col">
+          <div class="tab-bar" id="creatorTabBar">
+            <button class="tab-btn active" data-tab="identity">1. Kimlik &amp; Sınıf</button>
+            <button class="tab-btn" data-tab="face">2. Yüz &amp; Saç</button>
+            <button class="tab-btn" data-tab="outfit">3. Kıyafet &amp; Stil</button>
+            <button class="tab-btn" data-tab="stats">4. Nitelikler</button>
+          </div>
+
+          <div class="tab-content active" id="tab-identity">
+            <div class="form-group">
+              <label for="inputCharName">Karakter Adı</label>
+              <input id="inputCharName" type="text" maxlength="24" value="Caleb Vane" />
+              <small class="muted">Anlatı varsayılanı: Caleb Vane (1894 Silver Creek kaçağı)</small>
+            </div>
+            <div class="form-group">
+              <label>Sınıf Seçimi</label>
+              <div class="class-grid" id="classGrid"></div>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-face">
+            <div class="form-group">
+              <label>Ten Rengi</label>
+              <div class="swatch-row" id="skinSwatches"></div>
+            </div>
+            <div class="form-group">
+              <label>Saç Stili</label>
+              <div class="option-row" id="hairStyleOptions"></div>
+            </div>
+            <div class="form-group">
+              <label>Saç / Sakal Rengi</label>
+              <div class="swatch-row" id="hairColorSwatches"></div>
+            </div>
+            <div class="form-group">
+              <label>Sakal / Bıyık</label>
+              <div class="option-row" id="beardOptions"></div>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-outfit">
+            <div class="form-group">
+              <label>Şapka Modeli</label>
+              <div class="option-row" id="hatStyleOptions"></div>
+            </div>
+            <div class="form-group">
+              <label>Şapka Rengi</label>
+              <div class="swatch-row" id="hatColorSwatches"></div>
+            </div>
+            <div class="form-group">
+              <label>Dış Giyim (Palto / Yelek / Panço)</label>
+              <div class="option-row" id="coatStyleOptions"></div>
+            </div>
+            <div class="form-group">
+              <label>Dış Giyim Rengi</label>
+              <div class="swatch-row" id="coatColorSwatches"></div>
+            </div>
+            <div class="form-group">
+              <label>Bandana Rengi</label>
+              <div class="swatch-row" id="bandanaSwatches"></div>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-stats">
+            <div class="points-banner">
+              Dağıtılabilir Nitelik Puanı: <strong id="statPointsLeft">5</strong>
+            </div>
+            <div id="statAllocator" class="stat-allocator"></div>
+          </div>
+
+          <div class="creator-footer">
+            <button id="btnStartAdventure" class="btn-western primary large">BITTERROOT GEÇİDİ'NE YOLA ÇIK →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OYUN İÇİ HUD -->
+  <div id="hud" class="hidden">
+    <!-- SOL ÜST: DURUM BARLARI -->
+    <div class="hud-top-left">
+      <div class="hud-portrait-box">
+        <canvas id="hudMiniPortrait" width="44" height="56"></canvas>
+      </div>
+      <div class="hud-bars">
+        <div class="hud-char-row">
+          <span id="hudName">Caleb Vane</span>
+          <span id="hudMoney" class="gold-text">$45</span>
+        </div>
+        <div class="bar-wrap" title="Can">
+          <div class="bar-label">CAN</div>
+          <div class="bar-track"><div id="barHp" class="bar-fill hp"></div></div>
+          <span id="txtHp" class="bar-val">100/100</span>
+        </div>
+        <div class="bar-wrap" title="Dayanıklılık">
+          <div class="bar-label">DAY</div>
+          <div class="bar-track"><div id="barStamina" class="bar-fill stamina"></div></div>
+          <span id="txtStamina" class="bar-val">100</span>
+        </div>
+        <div class="bar-wrap" title="Onur: Merhamet vs Hayatta Kalma">
+          <div class="bar-label">ONUR</div>
+          <div class="bar-track honor-track">
+            <div class="honor-mid"></div>
+            <div id="honorMarker" class="honor-marker"></div>
+          </div>
+          <span id="txtHonor" class="bar-val">Dengeli</span>
+        </div>
+        <div class="bar-wrap horse-bar-row" id="hudHorseRow" title="Kuzgun Dayanıklılık &amp; Bağ">
+          <div class="bar-label">AT</div>
+          <div class="bar-track"><div id="barHorseStamina" class="bar-fill horse"></div></div>
+          <span id="txtHorseBond" class="bar-val">Bağ Sv.1</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÜST ORTA: BÖLGE VE SAAT -->
+    <div class="hud-top-center">
+      <div id="hudRegion" class="region-pill">Bitterroot Geçidi</div>
+      <div id="hudClock" class="clock-pill">Kasım 1899 • 16:30</div>
+    </div>
+
+    <!-- SAĞ ÜST: MİNİ HARİTA & AKTİF GÖREV -->
+    <div class="hud-top-right">
+      <div id="minimapWrap" class="minimap-wrap">
+        <canvas id="minimapCanvas" width="176" height="132"></canvas>
+        <div class="minimap-hint">[M] Harita</div>
+      </div>
+      <div id="questTracker" class="quest-tracker">
+        <div class="qt-act" id="qtAct">PERDE I</div>
+        <div class="qt-title" id="qtTitle">Donmuş Telgraf</div>
+        <div class="qt-obj" id="qtObj">Muhafızları atlat ve Inez ile Tomasz'ı bul.</div>
+      </div>
+    </div>
+
+    <!-- ALT ORTA: ETKİLEŞİM İPUCU & SİLAH BAR -->
+    <div id="interactPrompt" class="interact-prompt hidden">[E] Etkileşim</div>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="hud-bottom">
+      <div class="weapon-slots" id="weaponSlots"></div>
+      <div class="ammo-readout" id="ammoReadout">
+        <div class="ammo-name" id="hudWeaponName">Schofield Altıpatlar</div>
+        <div class="ammo-counts">
+          <span id="hudAmmoMag">6</span> / <span id="hudAmmoReserve">48</span>
+          <span id="hudReloading" class="reloading-tag hidden">DOLDURULUYOR...</span>
+        </div>
+        <div class="hud-keybinds">
+          [WASD] Yürü • [Shift] Koş • [R] Şarjör • [E] Etkileşim • [H] At Çağır • [Tab] Çanta • [J] Günlük • [M] Harita • [ESC] Duraklat
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DİYALOG EKRANI (2 SEÇENEKLİ & ÇİFT PORTRELİ) -->
+  <div id="dialogueModal" class="modal-backdrop hidden">
+    <div class="dialogue-box western-frame">
+      <div class="dialogue-portraits">
+        <div class="portrait-slot left">
+          <canvas id="dlgPlayerPortrait" width="140" height="203"></canvas>
+          <div class="portrait-name" id="dlgPlayerName">Caleb Vane</div>
+        </div>
+        <div class="dialogue-main">
+          <div class="dialogue-meta">
+            <span id="dlgSpeakerName" class="speaker-name">Martha Vance</span>
+            <span id="dlgVoiceLayer" class="voice-badge">Katman 1 • Tam Seslendirme</span>
+          </div>
+          <div id="dlgSpeakerRole" class="speaker-role">Kül Hattı Lideri</div>
+          <div id="dlgText" class="dialogue-text"></div>
+          <div id="dlgChoices" class="dialogue-choices"></div>
+        </div>
+        <div class="portrait-slot right">
+          <canvas id="dlgNpcPortrait" width="140" height="203"></canvas>
+          <div class="portrait-name" id="dlgNpcName">Martha Vance</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB / I ÇANTA VE EKİPMAN MENÜSÜ (3 SEKMELİ) -->
+  <div id="inventoryModal" class="modal-backdrop hidden">
+    <div class="panel-modal western-frame large-modal">
+      <div class="modal-header">
+        <h2>ÇANTA VE EKİPMAN</h2>
+        <div class="tab-bar" id="invTabBar">
+          <button class="tab-btn active" data-invtab="weapons">Silahlar</button>
+          <button class="tab-btn" data-invtab="items">Eşyalar</button>
+          <button class="tab-btn" data-invtab="horse">At (Kuzgun)</button>
+        </div>
+        <button class="btn-close" data-close="inventoryModal">✕</button>
+      </div>
+      <div class="inv-body">
+        <div class="inv-list-col" id="invList"></div>
+        <div class="inv-preview-col">
+          <div class="inv-preview-frame">
+            <canvas id="invPreviewCanvas" width="320" height="200"></canvas>
+          </div>
+          <div id="invDetailTitle" class="inv-detail-title">Seçim Yapın</div>
+          <div id="invDetailRarity" class="inv-detail-rarity"></div>
+          <p id="invDetailDesc" class="inv-detail-desc"></p>
+          <div id="invDetailStats" class="inv-detail-stats"></div>
+          <div id="invDetailActions" class="inv-detail-actions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- J GÖREV & KARAR GÜNLÜĞÜ -->
+  <div id="journalModal" class="modal-backdrop hidden">
+    <div class="panel-modal western-frame large-modal">
+      <div class="modal-header">
+        <h2>GÖREV &amp; KARAR GÜNLÜĞÜ</h2>
+        <div class="tab-bar" id="journalTabBar">
+          <button class="tab-btn active" data-jtab="main">Ana Hikâye</button>
+          <button class="tab-btn" data-jtab="bounties">Arananlar &amp; Yan Görevler</button>
+          <button class="tab-btn" data-jtab="decisions">Kararlar &amp; Bayraklar</button>
+        </div>
+        <button class="btn-close" data-close="journalModal">✕</button>
+      </div>
+      <div id="journalContent" class="journal-content"></div>
+    </div>
+  </div>
+
+  <!-- M TAM EKRAN PARŞÖMEN DÜNYA HARİTASI (HIZLI SEYAHAT) -->
+  <div id="mapModal" class="modal-backdrop hidden">
+    <div class="panel-modal parchment-modal">
+      <div class="modal-header parchment-header">
+        <div>
+          <h2>BITTERROOT KORİDORU — 1899 PARŞÖMEN HARİTASI</h2>
+          <span class="parchment-sub">Keşfedilen yerleşimlere tıklayarak Hızlı Seyahat edebilirsin (17.600 × 13.200)</span>
+        </div>
+        <button class="btn-close dark" data-close="mapModal">✕</button>
+      </div>
+      <div class="map-body">
+        <canvas id="worldMapCanvas" width="900" height="580"></canvas>
+        <div class="map-sidebar" id="mapSidebar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DÜKKAN / AHIR / ARANANLAR PANOSU MODALI -->
+  <div id="serviceModal" class="modal-backdrop hidden">
+    <div class="panel-modal western-frame medium-modal">
+      <div class="modal-header">
+        <h2 id="serviceTitle">Tüccar Gus</h2>
+        <div id="serviceMoney" class="gold-text">$45</div>
+        <button class="btn-close" data-close="serviceModal">✕</button>
+      </div>
+      <div id="serviceSubtitle" class="service-subtitle"></div>
+      <div class="service-body">
+        <div id="serviceList" class="service-list"></div>
+        <div class="service-preview">
+          <canvas id="servicePreviewCanvas" width="240" height="160"></canvas>
+          <div id="servicePreviewInfo"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESC PAUSE & KAYIT / AYARLAR MENÜSÜ -->
+  <div id="pauseModal" class="modal-backdrop hidden">
+    <div class="panel-modal western-frame medium-modal">
+      <div class="modal-header">
+        <h2>OYUN DURAKLATILDI</h2>
+        <button id="btnResumeGame" class="btn-western small primary">Devam Et [ESC]</button>
+      </div>
+      <div class="tab-bar" id="pauseTabBar">
+        <button class="tab-btn active" data-ptab="saves">Kayıt / Yükle (3 Slot + JSON)</button>
+        <button class="tab-btn" data-ptab="settings">Ayarlar</button>
+        <button class="tab-btn" data-ptab="controls">Kontrol Rehberi</button>
+      </div>
+
+      <div id="ptab-saves" class="pause-tab active">
+        <div id="saveSlotsContainer" class="save-slots"></div>
+        <div class="json-io-row">
+          <button id="btnExportJson" class="btn-western small">⬇ JSON Olarak Dışa Aktar</button>
+          <label class="btn-western small secondary file-label">
+            ⬆ JSON İçe Aktar
+            <input id="inputImportJson" type="file" accept=".json" hidden />
+          </label>
+          <button id="btnQuitToTitle" class="btn-western small danger">Ana Menüye Dön</button>
+        </div>
+      </div>
+
+      <div id="ptab-settings" class="pause-tab">
+        <div class="setting-row">
+          <label>Ana Ses Düzeyi</label>
+          <input id="setMasterVol" type="range" min="0" max="100" value="70" />
+          <span id="valMasterVol">70%</span>
+        </div>
+        <div class="setting-row">
+          <label>Silah &amp; Efekt Sesleri</label>
+          <input id="setSfxVol" type="range" min="0" max="100" value="80" />
+          <span id="valSfxVol">80%</span>
+        </div>
+        <div class="setting-row">
+          <label>NPC Konuşma Sentezi</label>
+          <input id="setVoiceVol" type="range" min="0" max="100" value="75" />
+          <span id="valVoiceVol">75%</span>
+        </div>
+        <div class="setting-row checkbox-row">
+          <label><input id="setMinimap" type="checkbox" checked /> Mini Haritayı Göster</label>
+        </div>
+        <div class="setting-row checkbox-row">
+          <label><input id="setShake" type="checkbox" checked /> Ekran Sarsıntısı ve Vuruş Darbesi (Hitstop)</label>
+        </div>
+      </div>
+
+      <div id="ptab-controls" class="pause-tab">
+        <div class="controls-grid">
+          <div><kbd>W A S D</kbd> Hareket / At Sürme</div>
+          <div><kbd>Shift</kbd> Koşma / Dörtnala</div>
+          <div><kbd>Fare</kbd> Nişan Alma</div>
+          <div><kbd>Sol Tık</kbd> Ateş Etme / Dinamit Fırlatma</div>
+          <div><kbd>R</kbd> Şarjör Değiştirme</div>
+          <div><kbd>1 - 4</kbd> Silah Değiştirme</div>
+          <div><kbd>E</kbd> Etkileşim (NPC, Sandık, Kamp, At, Dükkan)</div>
+          <div><kbd>H</kbd> Islıkla Atı (Kuzgun) Çağırma</div>
+          <div><kbd>Tab / I</kbd> 3 Sekmeli Çanta &amp; Ekipman</div>
+          <div><kbd>J</kbd> Görev &amp; Karar Günlüğü</div>
+          <div><kbd>M</kbd> Parşömen Dünya Haritası &amp; Hızlı Seyahat</div>
+          <div><kbd>ESC</kbd> Duraklatma, Kayıt &amp; Ayarlar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FİNAL SİNEMATİK EKRANI (4 ÇOKLU SON) -->
+  <div id="endingModal" class="overlay-screen">
+    <div class="ending-card western-frame">
+      <div id="endingTag" class="title-eyebrow">FİNAL</div>
+      <h1 id="endingTitle" class="game-logo">SON TELGRAF</h1>
+      <div id="endingSubtitle" class="game-subtitle"></div>
+      <div class="title-divider"></div>
+      <div id="endingBody" class="ending-body"></div>
+      <div id="endingRecap" class="ending-recap"></div>
+      <div class="ending-actions">
+        <button id="btnEndingFreeRoam" class="btn-western primary">Dünyada Gezmeye Devam Et</button>
+        <button id="btnEndingTitle" class="btn-western secondary">Ana Menüye Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ÖLÜM EKRANI -->
+  <div id="deathModal" class="modal-backdrop hidden">
+    <div class="panel-modal western-frame small-modal center-text">
+      <h2 class="danger-text">BARUT DUMANINDA DÜŞTÜN</h2>
+      <p class="muted">Bitterroot Koridoru merhamet etmez. Son kampından devam edebilir ya da kayıt yükleyebilirsin.</p>
+      <div class="death-actions">
+        <button id="btnRespawn" class="btn-western primary">En Yakın Kampta Uyan</button>
+        <button id="btnDeathLoad" class="btn-western secondary">Kayıt Yükle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERİ VE OYUN MODÜLLERİ (Klasik script sırası: yerel dosya & GitHub Pages uyumlu) -->
+  <script src="data/items.js"></script>
+  <script src="data/quests.js"></script>
+  <script src="data/story.js"></script>
+  <script src="js/pixelArt.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/saveSystem.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/loot.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
